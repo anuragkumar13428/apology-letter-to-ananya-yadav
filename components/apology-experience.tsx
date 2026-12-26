@@ -28,53 +28,21 @@ function PortraitFrame({ variant }: { variant: "hero" | "memory" }) {
 
 function useGentleMusic() {
   const [playing, setPlaying] = useState(false);
-  const audio = useRef<AudioContext | null>(null);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const master = useRef<GainNode | null>(null);
-  const step = useRef(0);
-  function stop() {
-    if (timer.current) clearInterval(timer.current);
-    timer.current = null;
-    if (audio.current) void audio.current.close();
-    audio.current = null;
-    master.current = null;
-    setPlaying(false);
-  }
+  const [error, setError] = useState(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
   async function toggle() {
-    if (audio.current) { stop(); return; }
+    const el = audio.current;
+    if (!el) return;
+    if (!el.paused) { el.pause(); return; }
     try {
-      const ctx = new AudioContext();
-      audio.current = ctx;
-      await ctx.resume();
-      const gain = ctx.createGain();
-      gain.gain.value = .12;
-      gain.connect(ctx.destination);
-      master.current = gain;
-      const notes = [261.63, 329.63, 392, 329.63, 220, 261.63, 329.63, 392, 293.66, 349.23, 440, 349.23, 196, 246.94, 293.66, 392];
-      const play = () => {
-        if (ctx.state === "closed") return;
-        const t = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const env = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.value = notes[step.current++ % notes.length];
-        env.gain.setValueAtTime(.001, t);
-        env.gain.exponentialRampToValueAtTime(.65, t + .08);
-        env.gain.exponentialRampToValueAtTime(.001, t + 1.7);
-        osc.connect(env); env.connect(gain);
-        osc.start(t); osc.stop(t + 1.75);
-        osc.onended = () => { osc.disconnect(); env.disconnect(); };
-      };
-      play();
-      timer.current = setInterval(play, 850);
-      setPlaying(true);
-    } catch { stop(); }
+      setError(false);
+      await el.play();
+    } catch { setError(true); setPlaying(false); }
   }
-  useEffect(() => () => {
-    if (timer.current) clearInterval(timer.current);
-    if (audio.current) void audio.current.close();
-  }, []);
-  return { playing, toggle };
+  const player = <audio ref={audio} src="/apology-music.mp3" preload="none" loop
+    onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+    onError={() => { setError(true); setPlaying(false); }}/>;
+  return { playing, toggle, player, error };
 }
 
 function HeroSection() {
@@ -214,7 +182,7 @@ function FinalApology() {
 }
 
 export function ApologyExperience() {
-  const { playing, toggle } = useGentleMusic();
+  const { playing, toggle, player, error } = useGentleMusic();
   const cursor = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   useEffect(() => {
@@ -231,6 +199,8 @@ export function ApologyExperience() {
     return () => { window.removeEventListener("pointermove", move); clearTimeout(timeout); };
   }, [reduced]);
   return <>
+    {player}
+    {error && <p className="audio-error" role="status">Music couldn&apos;t play. Please try again.</p>}
     <header className="site-header"><div className="header-inner">
       <a href="#" className="brand" aria-label="A little apology, back to top"><span className="brand-mark"><Heart size={20} fill="currentColor"/></span><span>A little apology</span></a>
       <div className="header-actions"><a className="letter-link" href="#letter">The letter</a>

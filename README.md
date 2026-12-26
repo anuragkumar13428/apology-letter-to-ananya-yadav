@@ -28,6 +28,6 @@ npm start
 - Theme colors and typography live in `app/globals.css`. Agrave Pro is the first font in the serif stack. The site uses Playfair Display from Google Fonts as its fallback. Install a properly licensed Agrave Pro font and add its `@font-face` rule if available.
 - Page metadata lives in `app/layout.tsx` and the favicon in `app/icon.svg`.
 
-Music is off by default. The toggle starts a quiet, locally synthesized sequence using the Web Audio API. No audio files are downloaded. Animations respect the system reduced-motion preference.
+Music is off by default. The toggle plays the included `public/apology-music.mp3` file on repeat. Replace that file to change the music. Animations respect the system reduced-motion preference.
 
 Google Fonts requires an internet connection. The system font fallbacks work offline.
