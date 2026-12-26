@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight, Flower2, Heart, Mail, Music2, Pause, Smile, Sparkles, X, BookHeart } from "lucide-react";
 import { Bouquet, FloatingHearts, LetterArt } from "./illustrations";
@@ -12,6 +13,17 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
 
 function SectionLabel({ children }: { children: ReactNode }) {
   return <div className="section-label"><span/> {children} <span/></div>;
+}
+
+function PortraitFrame({ variant }: { variant: "hero" | "memory" }) {
+  return <figure className={`portrait-frame portrait-frame--${variant}`}>
+    <div className="portrait-image">
+      <Image src="/ananya-portrait.webp" alt="Ananya in a white dress in front of an ornate tiled doorway" fill
+        sizes={variant === "hero" ? "(max-width: 620px) 205px, 270px" : "(max-width: 620px) 220px, 280px"}
+        priority={variant === "hero"}/>
+    </div>
+    <figcaption>{variant === "hero" ? "For Ananya" : "A little keepsake"}</figcaption>
+  </figure>;
 }
 
 function useGentleMusic() {
@@ -76,7 +88,13 @@ function HeroSection() {
         <p>Sometimes, a few careless words can hurt someone who never deserved them. This little corner of the internet is just for you.</p>
         <a className="primary-button" href="#letter"><Mail size={19} strokeWidth={1.8}/> Open My Little Message <ArrowDown size={17}/></a>
       </motion.div>
-      <div className="hero-visual"><div className="art-halo"/><LetterArt className="letter-art"/><span className="art-caption">A little letter, just for you</span></div>
+      <div className="hero-visual">
+        <div className="art-halo"/>
+        <PortraitFrame variant="hero"/>
+        <Bouquet className="hero-bouquet"/>
+        <LetterArt className="hero-mini-letter"/>
+        <span className="art-caption">A little letter, just for you</span>
+      </div>
     </div>
     <a href="#letter" className="scroll-cue"><span>↓</span> SCROLL TO READ</a>
   </section>;
@@ -112,6 +130,14 @@ function FriendshipCards() {
       <div className="card-icon"><Icon size={29} strokeWidth={1.5}/><span>✦</span></div>
       <h3>{title}</h3><p>{text}</p>
     </Reveal>)}</div>
+    <Reveal className="keepsake">
+      <PortraitFrame variant="memory"/>
+      <div className="keepsake-copy">
+        <div className="eyebrow"><span className="eyebrow-dot"/> A MEMORY FOR YOU</div>
+        <h3>For the moments we share.</h3>
+        <p>Here&apos;s to appreciating the good moments of our friendship.</p>
+      </div>
+    </Reveal>
   </section>;
 }
 
